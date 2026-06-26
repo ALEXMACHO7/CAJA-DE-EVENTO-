@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Regalo Especial del Evento</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #111424;
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        .estado-recompensa {
+            font-size: 22px;
+            font-weight: bold;
+            margin-bottom: 40px;
+            padding: 12px 25px;
+            border-radius: 15px;
+            background: #1b1f38;
+            border: 2px solid #ffaa00;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            max-width: 90%;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        /* --- DISEÑO DEL REGALO CON DETALLES Y MOÑO --- */
+        .contenedor-regalo {
+            position: relative;
+            width: 180px;
+            height: 180px;
+            perspective: 1000px;
+        }
+
+        .regalo {
+            width: 100%;
+            height: 100%;
+            background-color: #ff3366; /* Caja Roja */
+            border-radius: 15px;
+            position: relative;
+            box-shadow: 0 15px 25px rgba(0,0,0,0.6);
+            transition: all 0.3s ease;
+            border: 4px solid #cc1144;
+            cursor: pointer;
+        }
+
+        /* Cintas amarillas cruzadas (Detalles) */
+        .regalo::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 42%;
+            width: 16%;
+            height: 100%;
+            background-color: #ffaa00; 
+        }
+
+        .regalo::after {
+            content: '';
+            position: absolute;
+            top: 42%;
+            left: 0;
+            width: 100%;
+            height: 16%;
+            background-color: #ffaa00; 
+        }
+
+        /* El Moño en la parte superior */
+        .mono {
+            position: absolute;
+            top: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 30px;
+            display: flex;
+            justify-content: space-between;
+            z-index: 2;
+        }
+
+        .mono::before, .mono::after {
+            content: '';
+            width: 28px;
+            height: 28px;
+            background-color: #ffaa00;
+            border: 3px solid #cc8800;
+            border-radius: 50% 50% 0 50%;
+            transform: rotate(-45deg);
+        }
+
+        .mono::after {
+            border-radius: 50% 50% 50% 0;
+            transform: rotate(45deg);
+        }
+
+        /* Animación de sacudida */
+        .regalo.disponible:hover {
+            transform: scale(1.08);
+            animation: sacudir 0.4s infinite;
+        }
+
+        @keyframes sacudir {
+            0% { transform: translate(1px, 1px) rotate(0deg); }
+            20% { transform: translate(-2px, -1px) rotate(-1deg); }
+            40% { transform: translate(-1px, 1px) rotate(1deg); }
+            60% { transform: translate(1px, -1px) rotate(-1deg); }
+            100% { transform: translate(1px, 1px) rotate(0deg); }
+        }
+
+        .abrir-animacion {
+            animation: abrirRegalo 0.6s forwards !important;
+        }
+
+        @keyframes abrirRegalo {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.3) rotate(15deg); opacity: 1; }
+            100% { transform: scale(0) rotate(-30deg); opacity: 0; }
+        }
+
+        /* Pop-up de Premios */
+        .pantalla-premio {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+        }
+
+        .tarjeta-premio {
+            background: #1c2035;
+            padding: 35px;
+            border-radius: 25px;
+            text-align: center;
+            border: 3px solid #ffaa00;
+            box-shadow: 0 0 35px rgba(255, 170, 0, 0.5);
+            transform: scale(0.7);
+            opacity: 0;
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            max-width: 320px;
+        }
+
+        .tarjeta-premio.mostrar {
+            transform: scale(1);
+            opacity: 1;
+        }
+
+        .imagen-premio {
+            font-size: 85px;
+            margin: 15px 0;
+            display: inline-block;
+        }
+
+        .animar-pet {
+            animation: flotarPet 1.8s ease-in-out infinite;
+        }
+
+        @keyframes flotarPet {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-12px); }
+        }
+
+        .boton-cerrar {
+            background-color: #ffaa00;
+            color: #000;
+            border: none;
+            padding: 12px 25px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 12px;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+
+        /* --- INTERFAZ DE BLOQUEO PERMANENTE --- */
+        .contenedor-bloqueo {
+            display: none;
+            background: #1b1f38;
+            border: 2px solid #ff3366;
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 340px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        .indicacion-alex {
+            font-size: 18px;
+            font-weight: bold;
+            color: #00fff0;
+            background: #111424;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            border: 1px dashed #00fff0;
+            line-height: 1.4;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="interfaz-juego" style="display: flex; flex-direction: column; align-items: center;">
+        <div class="estado-recompensa" id="texto-estado" onclick="abrirRegaloClick()">abre el regalo</div>
+        <div class="contenedor-regalo" id="caja-click" onclick="abrirRegaloClick()">
+            <div class="mono" id="mono-render"></div>
+            <div class="regalo disponible" id="regalo-render"></div>
+        </div>
+    </div>
+
+    <div class="contenedor-bloqueo" id="interfaz-bloqueo">
+        <h2 style="color: #ff3366; margin-top: 0; font-size: 24px;">¡Recompensa Reclamada!</h2>
+        <p style="color: #ccc; font-size: 16px;">Ya abriste tu regalo disponible en este evento.</p>
+        <div id="recompensa-texto" style="font-size: 20px; font-weight: bold; color: #ffaa00; margin: 15px 0;"></div>
+        <div class="indicacion-alex">quita una cap y mándaselo a Alex y reclama tu premio</div>
+    </div>
+
+    <div class="pantalla-premio" id="pantalla-premio">
+        <div class="tarjeta-premio" id="tarjeta-premio">
+            <h2>¡FELICIDADES!</h2>
+            <div id="icono-premio" class="imagen-premio">🎁</div>
+            <p id="texto-premio" style="font-size: 19px; font-weight: bold; margin: 15px 0;"></p>
+            <button class="boton-cerrar" onclick="cerrarVentana()">Ver Comprobante</button>
+        </div>
+    </div>
+
+    <script>
+        const regalo = document.getElementById("regalo-render");
+        const mono = document.getElementById("mono-render");
+        const juegoContenedor = document.getElementById("interfaz-juego");
+        const bloqueoContenedor = document.getElementById("interfaz-bloqueo");
+        const textoEstado = document.getElementById("texto-estado");
+
+        // Lista de objetos y probabilidades exactas solicitadas
+        const premios = [
+            { nombre: "3 regalo pequeño 🎁", icono: "🎁", animada: false, probabilidad: 0.20 },
+            { nombre: "5 huevos básicos 🥚", icono: "🥚", animada: false, probabilidad: 0.20 },
+            { nombre: "Premio 1: 200 bucks de saldo 💰", icono: "💰", animada: false, probabilidad: 0.05 },
+            { nombre: "Premio 2: 400 bucks de saldo 💳", icono: "💳", animada: false, probabilidad: 0.03 },
+            { nombre: "Premio 3: 600 bucks de saldo 🪎", icono: "🪎", animada: false, probabilidad: 0.02 },
+            { nombre: "Premio 4: una pet común 🐶", icono: "🐶", animada: true, probabilidad: 0.35 },
+            { nombre: "Premio 5: una pet poco comun 🌹", icono: "🌹", animada: true, probabilidad: 0.15 }
+        ];
+
+        window.onload = function() {
+            verificarHistorial();
+        };
+
+        function verificarHistorial() {
+            if (localStorage.getItem("regaloAbiertoAlex") === "true") {
+                juegoContenedor.style.display = "none";
+                
+                // Mostrar lo que el usuario había ganado en la pantalla fija
+                const premioGuardado = localStorage.getItem("regaloGanadoNombre") || "Tu Recompensa";
+                document.getElementById("recompensa-texto").innerText = premioGuardado;
+                
+                bloqueoContenedor.style.display = "block";
+            }
+        }
+
+        function abrirRegaloClick() {
+            if (localStorage.getItem("regaloAbiertoAlex") === "true") return;
+
+            textoEstado.innerText = "Abriendo...";
+            regalo.classList.remove("disponible");
+            regalo.classList.add("abrir-animacion");
+            mono.style.display = "none";
+
+            setTimeout(() => {
+                calcularPremio();
+            }, 600);
+        }
+
+        function calcularPremio() {
+            const azar = Math.random();
+            let suma = 0;
+            let premioGanado = premios[premios.length - 1]; // Fallback por si acaso
+
+            for (let p of premios) {
+                suma += p.probabilidad;
+                if (azar <= suma) {
+                    premioGanado = p;
+                    break;
+                }
+            }
+
+            // Guardar permanentemente en el navegador de la persona
+            localStorage.setItem("regaloAbiertoAlex", "true");
+            localStorage.setItem("regaloGanadoNombre", premioGanado.nombre);
+
+            // Cargar datos en el Pop-up
+            document.getElementById("texto-premio").innerText = "Ganaste: " + premioGanado.nombre;
+            const iconoPremio = document.getElementById("icono-premio");
+            iconoPremio.innerText = premioGanado.icono;
+
+            if (premioGanado.animada) {
+                iconoPremio.classList.add("animar-pet");
+            } else {
+                iconoPremio.classList.remove("animar-pet");
+            }
+
+            // Mostrar el Pop-up
+            document.getElementById("pantalla-premio").style.display = "flex";
+            setTimeout(() => {
+                document.getElementById("tarjeta-premio").classList.add("mostrar");
+            }, 50);
+        }
+
+        function cerrarVentana() {
+            document.getElementById("tarjeta-premio").classList.remove("mostrar");
+            document.getElementById("pantalla-premio").style.display = "none";
+            // Bloquear la pantalla inmediatamente para mostrar la instrucción de Alex
+            verificarHistorial();
+        }
+    </script>
+</body>
+</html>
